@@ -1,0 +1,19 @@
+services:
+  resolvd:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "127.0.0.1:9153:9153/tcp"   # metrics, local only
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0   # lets the non-root user bind :53
+    environment:
+      RESOLVD_METRICS_LISTEN: ":9153"
+      # Default ACL only allows loopback + private ranges. To serve other
+      # networks add them explicitly, e.g.:
+      # RESOLVD_ALLOW: "10.0.0.0/8,192.168.0.0/16,203.0.113.0/24"
+      # RESOLVD_QUERY_LOG: "true"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
